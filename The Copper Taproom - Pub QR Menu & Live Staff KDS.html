@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Copper Taproom | Table QR Menu & Live Staff KDS</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fraunces (Craft Editorial Serif) & Plus Jakarta Sans (Crisp UI Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Fraunces"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            pubBg: {
+              950: '#0D0B0A',
+              900: '#161210',
+              850: '#1E1815',
+              800: '#261F1B',
+            },
+            copper: {
+              400: '#F59E0B',
+              500: '#D97706',
+              600: '#B45309',
+            },
+            amberGlow: {
+              300: '#FCD34D',
+              400: '#FBBF24',
+              500: '#F59E0B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    body {
+      background-color: #0D0B0A;
+      color: #F5F2EB;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(245, 158, 11, 0.7); }
+      50% { border-color: rgba(245, 158, 11, 0.2); }
+    }
+    .new-ticket-glow {
+      animation: pulseBorder 2s infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-amberGlow-500 selection:text-pubBg-950 min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION & DUAL-MODE SWITCHER -->
+  <header class="sticky top-0 z-40 bg-pubBg-950/95 backdrop-blur-md border-b border-stone-800/90 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amberGlow-400 to-copper-600 flex items-center justify-center text-pubBg-950 shadow-md shrink-0">
+              <i data-lucide="beer" class="w-5 h-5 stroke-[2.2]"></i>
+            </div>
+            <div>
+              <h1 class="font-serif text-lg sm:text-xl font-bold tracking-tight text-amber-50 leading-none">
+                The Copper <span class="text-amberGlow-400 italic font-medium">Taproom</span>
+              </h1>
+              <p class="text-[11px] text-stone-400 mt-1">Craft Beers • Cocktails • Wood-Fired Bar Bites</p>
+            </div>
+          </div>
+
+          <!-- Mobile Quick Reset Demo Data -->
+          <button
+            onclick="resetDemoSystem()"
+            title="Reset Demo Orders"
+            class="md:hidden p-2 rounded-xl bg-pubBg-850 border border-stone-800 text-stone-400 hover:text-amberGlow-400 transition"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Dual View Switcher Pill -->
+        <div class="flex items-center gap-2 bg-pubBg-900 p-1.5 rounded-2xl border border-stone-800 self-start md:self-auto w-full md:w-auto">
+          <button
+            id="switchCustomerBtn"
+            onclick="switchAppView('customer')"
+            class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-amberGlow-500 text-pubBg-950 shadow-sm"
+          >
+            <i data-lucide="qr-code" class="w-4 h-4"></i>
+            <span>Customer Menu (Table QR)</span>
+          </button>
+
+          <button
+            id="switchStaffBtn"
+            onclick="switchAppView('staff')"
+            class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-stone-300 hover:text-white"
+          >
+            <i data-lucide="chef-hat" class="w-4 h-4 text-amberGlow-400"></i>
+            <span>Staff & Kitchen Board</span>
+            <span id="navActiveOrdersBadge" class="px-2 py-0.5 text-[11px] font-extrabold rounded-full bg-rose-500 text-white">
+              2
+            </span>
+          </button>
+        </div>
+
+        <!-- Desktop Reset Demo Button -->
+        <button
+          onclick="resetDemoSystem()"
+          class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-pubBg-850 hover:bg-pubBg-800 border border-stone-800 text-xs font-medium text-stone-400 hover:text-stone-200 transition cursor-pointer"
+          title="Restore default sample orders"
+        >
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset Demo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: CUSTOMER TABLE QR MENU & SEAT ORDERING                        -->
+  <!-- ===================================================================== -->
+  <section id="customerView" class="flex-1 pb-28 sm:pb-14">
+
+    <!-- Sub-header: Table QR Context & Live Seat Order Tracker -->
+    <div class="bg-gradient-to-b from-pubBg-900 to-pubBg-950 border-b border-stone-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
+
+        <!-- Table QR Selector Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-pubBg-850/90 border border-stone-800 rounded-2xl p-3.5 sm:px-5">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amberGlow-500/15 border border-amberGlow-500/30 text-amberGlow-400 flex items-center justify-center shrink-0">
+              <i data-lucide="armchair" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-stone-400">Ordering From Seat</span>
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Table QR Active
+                </span>
+              </div>
+              <p class="text-xs text-stone-400 mt-0.5">Drinks go straight to the Bar • Food goes to the Kitchen</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 self-end sm:self-auto">
+            <label for="customerTableSelect" class="text-xs font-semibold text-stone-300">Your Table:</label>
+            <select
+              id="customerTableSelect"
+              onchange="handleTableChange(this.value)"
+              class="bg-pubBg-950 border border-amberGlow-500/50 text-amberGlow-400 font-bold text-sm rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-amberGlow-500/40 cursor-pointer"
+            >
+              <!-- Populated 1 to 12 via JS -->
+            </select>
+          </div>
+        </div>
+
+        <!-- LIVE ORDER STATUS TRACKER BANNER (Appears when current table has active orders) -->
+        <div id="liveSeatTrackerContainer" class="hidden">
+          <!-- Rendered dynamically based on active orders for selected table -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Search, Filters & Category Bar -->
+    <div class="sticky top-[65px] md:top-[69px] z-30 bg-pubBg-950/95 backdrop-blur-md border-b border-stone-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-3">
+
+        <!-- Search + Preference Chips -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              type="text"
+              id="menuSearchInput"
+              placeholder="Search IPA, Negroni, wings, nachos, truffle..."
+              class="w-full pl-10 pr-9 py-2.5 bg-pubBg-900 border border-stone-800 rounded-xl text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amberGlow-500 transition"
+            />
+            <button
+              id="clearMenuSearchBtn"
+              onclick="clearMenuSearch()"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-white"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <button data-filter="all" onclick="setMenuFilter('all')" class="menu-filter-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition shrink-0 bg-amberGlow-500 text-pubBg-950 border-amberGlow-500">
+              All Items
+            </button>
+            <button data-filter="veg" onclick="setMenuFilter('veg')" class="menu-filter-pill px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-800 bg-pubBg-900 text-stone-300 hover:border-emerald-500/60 transition flex items-center gap-1.5 shrink-0">
+              <span class="w-3.5 h-3.5 rounded-sm border border-emerald-500 flex items-center justify-center">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              </span>
+              Veg Only
+            </button>
+            <button data-filter="special" onclick="setMenuFilter('special')" class="menu-filter-pill px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-800 bg-pubBg-900 text-stone-300 hover:border-amberGlow-500/60 transition flex items-center gap-1.5 shrink-0">
+              <i data-lucide="flame" class="w-3.5 h-3.5 text-amberGlow-400"></i>
+              Chef's Specials
+            </button>
+            <button data-filter="non-alcoholic" onclick="setMenuFilter('non-alcoholic')" class="menu-filter-pill px-3.5 py-2 rounded-xl text-xs font-bold border border-stone-800 bg-pubBg-900 text-stone-300 hover:border-sky-500/60 transition flex items-center gap-1.5 shrink-0">
+              <i data-lucide="cup-soda" class="w-3.5 h-3.5 text-sky-400"></i>
+              Zero-Proof / Non-Alc
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Tabs + Desktop Cart Trigger -->
+        <div class="flex items-center justify-between gap-4">
+          <nav id="pubCategoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <!-- Populated via JS -->
+          </nav>
+
+          <button
+            onclick="toggleCartDrawer(true)"
+            class="hidden sm:inline-flex items-center gap-2.5 bg-amberGlow-500 hover:bg-amberGlow-400 text-pubBg-950 px-4 py-2.5 rounded-xl text-sm font-extrabold shadow-md transition shrink-0 cursor-pointer"
+          >
+            <i data-lucide="shopping-bag" class="w-4 h-4 stroke-[2.5]"></i>
+            <span>Table Cart</span>
+            <span id="desktopCartCount" class="bg-pubBg-950 text-amberGlow-400 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Grid -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div class="flex items-baseline justify-between mb-5 border-b border-stone-800/80 pb-3">
+        <div>
+          <h2 id="pubCategoryTitle" class="font-serif text-2xl sm:text-3xl font-bold text-amber-50">All Taproom Offerings</h2>
+          <p id="pubCategoryDesc" class="text-xs sm:text-sm text-stone-400 mt-0.5">Freshly poured pints, shaken cocktails & hot bar plates</p>
+        </div>
+        <span id="pubItemCount" class="text-xs font-bold uppercase tracking-wider text-stone-400 bg-pubBg-900 border border-stone-800 px-3 py-1 rounded-full">
+          0 Items
+        </span>
+      </div>
+
+      <div id="pubMenuGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Menu cards rendered via JS -->
+      </div>
+
+      <!-- Empty Filter State -->
+      <div id="pubEmptyState" class="hidden text-center py-16 px-4 bg-pubBg-900 rounded-3xl border border-stone-800 my-4">
+        <div class="w-14 h-14 rounded-2xl bg-pubBg-850 text-amberGlow-400 flex items-center justify-center mx-auto mb-3 border border-stone-800">
+          <i data-lucide="search-x" class="w-7 h-7"></i>
+        </div>
+        <h3 class="font-serif text-xl font-bold text-stone-100">Nothing matched your search</h3>
+        <p class="text-sm text-stone-400 mt-1">Try clearing your filters to browse all craft beers, cocktails, and bar bites.</p>
+        <button onclick="resetCustomerFilters()" class="mt-4 px-5 py-2.5 bg-amberGlow-500 text-pubBg-950 font-bold text-sm rounded-xl hover:bg-amberGlow-400 transition">
+          Show Full Menu
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Sticky Bottom Cart Bar -->
+    <div id="mobileCartFloatingBar" class="sm:hidden fixed bottom-4 inset-x-4 z-30 transition-transform duration-300 translate-y-28">
+      <button
+        onclick="toggleCartDrawer(true)"
+        class="w-full bg-amberGlow-500 text-pubBg-950 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center justify-between font-extrabold"
+      >
+        <div class="flex items-center gap-3">
+          <span id="mobileCartBadge" class="w-8 h-8 rounded-xl bg-pubBg-950 text-amberGlow-400 flex items-center justify-center text-sm font-extrabold">0</span>
+          <div class="text-left">
+            <div class="text-[11px] uppercase tracking-wider opacity-80" id="mobileCartTableLabel">Table 4 Order</div>
+            <div class="text-sm font-extrabold" id="mobileCartTotalLabel">₹0</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 text-sm">
+          <span>Review & Order</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 stroke-[2.5]"></i>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: STAFF & KITCHEN / BAR LIVE ORDER DASHBOARD (KDS)              -->
+  <!-- ===================================================================== -->
+  <section id="staffView" class="hidden flex-1 pb-16 bg-pubBg-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+      <!-- Operational Top KPI Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-pubBg-900 border border-stone-800 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-stone-400 uppercase tracking-wider">Active Tables</p>
+            <p id="kpiActiveTables" class="text-2xl sm:text-3xl font-extrabold text-amber-50 mt-1">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amberGlow-500/15 text-amberGlow-400 flex items-center justify-center border border-amberGlow-500/20">
+            <i data-lucide="armchair" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-pubBg-900 border border-stone-800 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-stone-400 uppercase tracking-wider">Pending Items</p>
+            <p id="kpiPendingItems" class="text-2xl sm:text-3xl font-extrabold text-rose-400 mt-1">0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center border border-rose-500/20">
+            <i data-lucide="flame" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-pubBg-900 border border-stone-800 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-stone-400 uppercase tracking-wider">Avg Prep Time</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-sky-400 mt-1">11 <span class="text-sm font-semibold text-stone-400">min</span></p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center border border-sky-500/20">
+            <i data-lucide="timer" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-pubBg-900 border border-stone-800 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-stone-400 uppercase tracking-wider">Shift Revenue</p>
+            <p id="kpiRevenue" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">₹0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+            <i data-lucide="indian-rupee" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- KDS Controls & Status Filter Tabs -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-pubBg-900 p-4 rounded-2xl border border-stone-800">
+        <!-- Status Filter Tabs -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button onclick="setKdsFilter('active')" data-kds="active" class="kds-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 bg-amberGlow-500 text-pubBg-950">
+            All Active (<span id="countKdsActive">0</span>)
+          </button>
+          <button onclick="setKdsFilter('new')" data-kds="new" class="kds-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 bg-pubBg-850 text-stone-300 border border-stone-800 hover:border-rose-500/50">
+            New Orders (<span id="countKdsNew">0</span>)
+          </button>
+          <button onclick="setKdsFilter('preparing')" data-kds="preparing" class="kds-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 bg-pubBg-850 text-stone-300 border border-stone-800 hover:border-amberGlow-500/50">
+            Preparing (<span id="countKdsPrep">0</span>)
+          </button>
+          <button onclick="setKdsFilter('ready')" data-kds="ready" class="kds-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 bg-pubBg-850 text-stone-300 border border-stone-800 hover:border-emerald-500/50">
+            Ready to Serve (<span id="countKdsReady">0</span>)
+          </button>
+          <button onclick="setKdsFilter('served')" data-kds="served" class="kds-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 bg-pubBg-850 text-stone-300 border border-stone-800 hover:border-stone-600">
+            Completed (<span id="countKdsServed">0</span>)
+          </button>
+        </div>
+
+        <!-- Station Filter + Sound Toggle + Simulate Order -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select
+            id="stationFilterSelect"
+            onchange="renderStaffBoard()"
+            class="bg-pubBg-850 border border-stone-700 text-stone-200 text-xs font-bold rounded-xl px-3 py-2.5 focus:outline-none focus:border-amberGlow-500"
+          >
+            <option value="all">All Stations (Bar + Kitchen)</option>
+            <option value="BAR">Bar Station Only 🍺</option>
+            <option value="KITCHEN">Kitchen Station Only 🍔</option>
+          </select>
+
+          <button
+            id="soundToggleBtn"
+            onclick="toggleSoundAlert()"
+            class="px-3.5 py-2.5 rounded-xl bg-pubBg-850 border border-stone-700 text-xs font-bold text-emerald-400 flex items-center gap-1.5 hover:bg-pubBg-800 transition cursor-pointer"
+          >
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+            <span id="soundToggleLabel">Chime On</span>
+          </button>
+
+          <button
+            onclick="simulateIncomingTableOrder()"
+            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition cursor-pointer"
+          >
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Simulate Table Order</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KDS Order Tickets Grid -->
+      <div id="kdsTicketsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <!-- Rendered dynamically via JS -->
+      </div>
+
+      <!-- KDS Empty State -->
+      <div id="kdsEmptyState" class="hidden text-center py-20 px-4 bg-pubBg-900 rounded-3xl border border-stone-800">
+        <div class="w-14 h-14 rounded-2xl bg-pubBg-850 text-emerald-400 flex items-center justify-center mx-auto mb-3 border border-stone-800">
+          <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+        </div>
+        <h3 class="font-serif text-xl font-bold text-stone-100">All Caught Up!</h3>
+        <p class="text-sm text-stone-400 mt-1 max-w-md mx-auto">No tickets in this queue right now. Switch to Customer Menu to place a table order or click "Simulate Table Order".</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ITEM CUSTOMIZATION MODAL (CUSTOMER)                                   -->
+  <!-- ===================================================================== -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-pubBg-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-stone-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-5 sm:p-6 bg-pubBg-850 border-b border-stone-800 flex items-start justify-between gap-4">
+        <div>
+          <div id="itemModalMeta" class="flex items-center gap-2 mb-1.5"></div>
+          <h3 id="itemModalTitle" class="font-serif text-xl sm:text-2xl font-bold text-amber-50">Item Name</h3>
+          <p id="itemModalBasePrice" class="text-sm font-bold text-amberGlow-400 mt-0.5">₹0</p>
+        </div>
+        <button onclick="closeItemModal()" class="p-2 rounded-xl bg-pubBg-900 text-stone-400 hover:text-white border border-stone-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+        <p id="itemModalDesc" class="text-sm text-stone-300 leading-relaxed"></p>
+
+        <!-- Size / Portion / Style Variant -->
+        <div>
+          <label id="itemModalVariantLabel" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-2.5">Select Size / Option</label>
+          <div id="itemModalVariants" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Secondary Preference (Ice/Sweetness for Drinks OR Spice/Dip for Food) -->
+        <div>
+          <label id="itemModalPrefLabel" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-2.5">Preference</label>
+          <div id="itemModalPrefs" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Kitchen / Bartender Note -->
+        <div>
+          <label for="itemModalNote" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Note for Bartender / Chef (Optional)</label>
+          <input
+            type="text"
+            id="itemModalNote"
+            placeholder="e.g., Less ice, extra lime, blue cheese dip on side..."
+            class="w-full px-3.5 py-2.5 bg-pubBg-950 border border-stone-800 rounded-xl text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-amberGlow-500"
+          />
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 bg-pubBg-850 border-t border-stone-800 flex items-center justify-between gap-4">
+        <div class="flex items-center bg-pubBg-950 rounded-xl p-1 border border-stone-800">
+          <button type="button" onclick="changeModalQty(-1)" class="w-9 h-9 rounded-lg flex items-center justify-center text-stone-300 hover:bg-pubBg-850 font-bold">-</button>
+          <span id="itemModalQty" class="w-9 text-center text-sm font-extrabold text-white">1</span>
+          <button type="button" onclick="changeModalQty(1)" class="w-9 h-9 rounded-lg flex items-center justify-center text-stone-300 hover:bg-pubBg-850 font-bold">+</button>
+        </div>
+        <button
+          type="button"
+          onclick="addConfiguredItemToCart()"
+          class="flex-1 bg-amberGlow-500 hover:bg-amberGlow-400 text-pubBg-950 py-3 px-5 rounded-xl font-extrabold text-sm shadow-lg transition flex items-center justify-between cursor-pointer"
+        >
+          <span>Add to Table Order</span>
+          <span id="itemModalTotalBtn">₹0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER CUSTOMER CART & CHECKOUT DRAWER                            -->
+  <!-- ===================================================================== -->
+  <div id="cartDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs" onclick="toggleCartDrawer(false)"></div>
+  <aside
+    id="pubCartDrawer"
+    class="fixed top-0 right-0 z-50 h-full w-full sm:w-[440px] bg-pubBg-900 border-l border-stone-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col"
+  >
+    <!-- Drawer Header -->
+    <div class="p-5 bg-pubBg-850 border-b border-stone-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amberGlow-500/15 text-amberGlow-400 flex items-center justify-center border border-amberGlow-500/30">
+          <i data-lucide="receipt" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h3 class="font-serif text-lg font-bold text-amber-50">Your Table Order</h3>
+          <p id="drawerTableBadge" class="text-xs font-bold text-amberGlow-400">Table 4 • QR Self-Order</p>
+        </div>
+      </div>
+      <button onclick="toggleCartDrawer(false)" class="p-2 rounded-xl bg-pubBg-900 text-stone-400 hover:text-white border border-stone-800">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Cart Item List -->
+    <div id="pubCartItemsList" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- Populated via JS -->
+    </div>
+
+    <!-- Billing & Payment Footer -->
+    <div class="p-5 bg-pubBg-850 border-t border-stone-800 space-y-4">
+      <!-- Optional Service Charge Toggle -->
+      <div class="flex items-center justify-between bg-pubBg-900 px-3.5 py-2.5 rounded-xl border border-stone-800">
+        <div>
+          <span class="text-xs font-bold text-stone-200">Staff Service Charge (5%)</span>
+          <p class="text-[11px] text-stone-400">Optional • Goes directly to floor & bar crew</p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="serviceChargeToggle" checked onchange="updateCustomerCartUI()" class="sr-only peer" />
+          <div class="w-10 h-5 bg-stone-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amberGlow-500"></div>
+        </label>
+      </div>
+
+      <!-- Bill Totals -->
+      <div class="space-y-1.5 text-xs sm:text-sm">
+        <div class="flex justify-between text-stone-400">
+          <span>Subtotal</span>
+          <span id="cartSubtotalText" class="font-semibold text-stone-200">₹0</span>
+        </div>
+        <div class="flex justify-between text-stone-400">
+          <span>GST (5%)</span>
+          <span id="cartGstText" class="font-semibold text-stone-200">₹0</span>
+        </div>
+        <div id="cartServiceRow" class="flex justify-between text-stone-400">
+          <span>Service Charge (5%)</span>
+          <span id="cartServiceText" class="font-semibold text-stone-200">₹0</span>
+        </div>
+        <div class="pt-2 border-t border-stone-800 flex justify-between items-baseline">
+          <span class="font-bold text-stone-100">Grand Total</span>
+          <span id="cartGrandTotalText" class="font-serif text-xl font-extrabold text-amberGlow-400">₹0</span>
+        </div>
+      </div>
+
+      <!-- Payment Method Selector -->
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2">Payment Preference</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            id="payUpiBtn"
+            onclick="setPaymentMethod('UPI Paid')"
+            class="py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition border-amberGlow-500 bg-amberGlow-500/15 text-amberGlow-300"
+          >
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span>Pay via UPI</span>
+          </button>
+          <button
+            type="button"
+            id="payTabBtn"
+            onclick="setPaymentMethod('Tab Open')"
+            class="py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition border-stone-700 bg-pubBg-900 text-stone-300"
+          >
+            <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+            <span>Bill to Table Tab</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Place Order CTA -->
+      <button
+        id="submitTableOrderBtn"
+        onclick="placeCustomerTableOrder()"
+        class="w-full py-3.5 px-5 bg-amberGlow-500 hover:bg-amberGlow-400 disabled:opacity-40 disabled:cursor-not-allowed text-pubBg-950 font-extrabold text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <span>Place Order to Kitchen & Bar</span>
+        <i data-lucide="send" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- THERMAL KOT / BOT PRINT PREVIEW MODAL (STAFF)                         -->
+  <!-- ===================================================================== -->
+  <div id="kotPrintModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+    <div class="bg-stone-100 text-stone-900 w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden font-mono text-xs">
+      <div class="p-4 bg-stone-900 text-white flex items-center justify-between font-sans">
+        <span class="font-bold text-sm">KOT / BOT Thermal Slip Preview</span>
+        <button onclick="closeKotModal()" class="p-1 text-stone-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="kotSlipContent" class="p-5 space-y-3">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="p-4 bg-stone-200 flex gap-2 font-sans">
+        <button onclick="closeKotModal()" class="flex-1 py-2.5 rounded-xl bg-stone-800 text-white font-bold text-xs hover:bg-stone-700 transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="pubToast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-pubBg-850 text-amber-50 px-4 py-2.5 rounded-full shadow-2xl border border-amberGlow-500/40 text-xs font-bold flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300">
+    <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-amberGlow-400"></i>
+    <span id="pubToastText">Notification</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PUB MENU CATALOG (CRAFT BEERS, COCKTAILS, BAR BITES, MAINS, ZERO-PROOF)
+    // =========================================================================
+    const PUB_CATEGORIES = [
+      { id: 'all', label: 'All Menu', desc: 'Full taproom draught list, signature cocktails & bar plates' },
+      { id: 'beers', label: 'Craft Beers & Draughts', desc: 'Freshly brewed micro-batches poured cold from our copper taps' },
+      { id: 'cocktails', label: 'Signature Cocktails', desc: 'House-infused spirits, botanicals & smoked classics' },
+      { id: 'bites', label: 'Bar Bites & Starters', desc: 'Shareable plates engineered to pair with cold pints' },
+      { id: 'mains', label: 'Mains & Burgers', desc: 'Hearty smash burgers, wood-fired flatbreads & pub classics' },
+      { id: 'mocktails', label: 'Non-Alcoholic', desc: 'Zero-proof botanical coolers, ginger brews & craft sodas' }
+    ];
+
+    const PUB_MENU = [
+      {
+        id: 'beer-1',
+        name: 'Copperhead Hazy IPA',
+        category: 'beers',
+        station: 'BAR',
+        price: 340,
+        isVeg: true,
+        isSpecial: true,
+        isNonAlc: false,
+        badgeText: '6.2% ABV • 45 IBU',
+        description: 'Juicy double dry-hopped IPA bursting with Alphonso mango, Citra hops, and a pillowy oat finish.',
+        variantLabel: 'Pour Size',
+        variants: [
+          { name: 'Pint (330ml)', delta: 0 },
+          { name: 'Mug (500ml)', delta: 130 },
+          { name: 'Table Pitcher (1500ml)', delta: 950 }
+        ],
+        prefLabel: 'Glassware Temp',
+        prefs: ['Frost Chilled', 'Cellar Cool', 'Extra Froth']
+      },
+      {
+        id: 'beer-2',
+        name: 'Deccan Witbier',
+        category: 'beers',
+        station: 'BAR',
+        price: 310,
+        isVeg: true,
+        isSpecial: false,
+        isNonAlc: false,
+        badgeText: '4.8% ABV • Crisp',
+        description: 'Belgian-style wheat ale brewed with Nagpur orange peel, crushed coriander seeds, and chamomile.',
+        variantLabel: 'Pour Size',
+        variants: [
+          { name: 'Pint (330ml)', delta: 0 },
+          { name: 'Mug (500ml)', delta: 120 },
+          { name: 'Table Pitcher (1500ml)', delta: 880 }
+        ],
+        prefLabel: 'Garnish',
+        prefs: ['Orange Wedge', 'No Garnish', 'Extra Citrus']
+      },
+      {
+        id: 'beer-3',
+        name: 'Espresso Stout Nitro',
+        category: 'beers',
+        station: 'BAR',
+        price: 360,
+        isVeg: true,
+        isSpecial: true,
+        isNonAlc: false,
+        badgeText: '5.6% ABV • Nitro',
+        description: 'Velvety dark stout infused with Chikmagalur cold brew coffee, roasted cacao nibs, and cascading nitro head.',
+        variantLabel: 'Pour Size',
+        variants: [
+          { name: 'Pint (330ml)', delta: 0 },
+          { name: 'Mug (500ml)', delta: 140 }
+        ],
+        prefLabel: 'Serving Style',
+        prefs: ['Standard Nitro', 'Less Foam']
+      },
+      {
+        id: 'cock-1',
+        name: 'Smoked Curry Leaf Negroni',
+        category: 'cocktails',
+        station: 'BAR',
+        price: 490,
+        isVeg: true,
+        isSpecial: true,
+        isNonAlc: false,
+        badgeText: 'Spirit-Forward',
+        description: 'Botanical gin, Campari, sweet vermouth infused with toasted curry leaves, smoked tableside with cinnamon bark.',
+        variantLabel: 'Serve Style',
+        variants: [
+          { name: 'Single (60ml)', delta: 0 },
+          { name: 'Double Heavy (90ml)', delta: 220 }
+        ],
+        prefLabel: 'Ice & Sweetness',
+        prefs: ['Block Ice (Classic)', 'Less Bitter', 'Extra Smokey']
+      },
+      {
+        id: 'cock-2',
+        name: 'Kokum & Chilli Picante',
+        category: 'cocktails',
+        station: 'BAR',
+        price: 470,
+        isVeg: true,
+        isSpecial: true,
+        isNonAlc: false,
+        badgeText: 'Spicy • Tangy',
+        description: 'Reposado tequila shaken with coastal kokum reduction, fresh lime, bird’s eye chilli, and a smoked sea-salt rim.',
+        variantLabel: 'Serve Style',
+        variants: [
+          { name: 'Single (60ml)', delta: 0 },
+          { name: 'Double (90ml)', delta: 210 }
+        ],
+        prefLabel: 'Spice & Ice',
+        prefs: ['Medium Chilli', 'Fiery Rim', 'Light Ice']
+      },
+      {
+        id: 'cock-3',
+        name: 'Barrel-Aged Old Fashioned',
+        category: 'cocktails',
+        station: 'BAR',
+        price: 520,
+        isVeg: true,
+        isSpecial: false,
+        isNonAlc: false,
+        badgeText: 'Classic • 18% ABV',
+        description: 'Small-batch bourbon rested in charred oak with palm jaggery syrup, Angostura bitters, and expressed orange oil.',
+        variantLabel: 'Serve Style',
+        variants: [
+          { name: 'Single (60ml)', delta: 0 },
+          { name: 'Double (90ml)', delta: 240 }
+        ],
+        prefLabel: 'Sweetness',
+        prefs: ['Balanced', 'Dry (Less Sweet)', 'Extra Bitters']
+      },
+      {
+        id: 'bite-1',
+        name: 'Nashville Hot Chicken Tenders',
+        category: 'bites',
+        station: 'KITCHEN',
+        price: 390,
+        isVeg: false,
+        isSpecial: true,
+        isNonAlc: false,
+        badgeText: '🌶️ Pub Favorite',
+        description: 'Buttermilk-brined crispy chicken tenders glazed in cayenne brown butter, served with house dill pickles and ranch.',
+        variantLabel: 'Portion Size',
+        variants: [
+          { name: 'Regular (5 pcs)', delta: 0 },
+          { name: 'Sharing Bucket (10 pcs)', delta: 320 }
+        ],
+        prefLabel: 'Heat Level',
+        prefs: ['Medium Kick', 'Nashville Hot', 'Mild Glaze']
+      },
+      {
+        id: 'bite-2',
+        name: 'Truffle Parmesan Loaded Nachos',
+        category: 'bites',
+        station: 'KITCHEN',
+        price: 360,
+        isVeg: true,
+        isSpecial: true,
+        isNonAlc: false,
+        badgeText: 'Shareable',
+        description: 'House-fried blue & yellow corn tortilla chips smothered in aged cheddar beer queso, jalapeños, pico de gallo & truffle oil.',
+        variantLabel: 'Add-On Topping',
+        variants: [
+          { name: 'Classic Veg Loaded', delta: 0 },
+          { name: 'Add Pulled BBQ Chicken', delta: 95 }
+        ],
+        prefLabel: 'Dip Preference',
+        prefs: ['Sour Cream + Salsa', 'Extra Queso', 'No Jalapeños']
+      },
+      {
+        id: 'bite-3',
+        name: 'Ghee Roast Paneer Skewers',
+        category: 'bites',
+        station: 'KITCHEN',
+        price: 350,
+        isVeg: true,
+        isSpecial: false,
+        isNonAlc: false,
+        badgeText: 'Kundapur Style',
+        description: 'Char-grilled malai paneer tossed in roasted Byadagi chilli, fenugreek, and pure cow ghee masala with crispy curry leaves.',
+        variantLabel: 'Portion Size',
+        variants: [
+          { name: '6 Skewers', delta: 0 },
+          { name: '10 Skewers', delta: 210 }
+        ],
+        prefLabel: 'Spice Level',
+        prefs: ['Medium', 'Spicy', 'Extra Mint Chutney']
+      },
+      {
+        id: 'bite-4',
+        name: 'Crispy Lotus Stem & Honey Chilli',
+        category: 'bites',
+        station: 'KITCHEN',
+        price: 310,
+        isVeg: true,
+        isSpecial: false,
+        isNonAlc: false,
+        badgeText: 'Crunchy',
+        description: 'Thinly sliced lotus root tossed in toasted sesame, spring onion greens, and sticky wildflower honey chilli glaze.',
+        variantLabel: 'Portion Size',
+        variants: [
+          { name: 'Standard Bowl', delta: 0 }
+        ],
+        prefLabel: 'Finish',
+        prefs: ['Classic Glaze', 'Extra Crispy', 'Less Sweet']
+      },
+      {
+        id: 'main-1',
+        name: 'Double Truffle Smash Burger',
+        category: 'mains',
+        station: 'KITCHEN',
+        price: 460,
+        isVeg: false,
+        isSpecial: true,
+        isNonAlc: false,
+        badgeText: 'Chef Signature',
+        description: 'Two seared tenderloin smash patties, aged cheddar, caramelized stout onions, truffle aioli, and brioche bun with skin-on fries.',
+        variantLabel: 'Side Upgrade',
+        variants: [
+          { name: 'With Salted Fries', delta: 0 },
+          { name: 'With Truffle Parm Fries', delta: 70 }
+        ],
+        prefLabel: 'Patty Cook',
+        prefs: ['Juicy Medium', 'Well Done', 'Extra Cheese']
+      },
+      {
+        id: 'main-2',
+        name: 'Wood-Fired Pepperoni & Hot Honey Flatbread',
+        category: 'mains',
+        station: 'KITCHEN',
+        price: 480,
+        isVeg: false,
+        isSpecial: false,
+        isNonAlc: false,
+        badgeText: '11-Inch Hand Stretched',
+        description: 'Sourdough crust topped with San Marzano marinara, fior di latte mozzarella, crispy pork pepperoni, and chilli-infused honey.',
+        variantLabel: 'Crust Style',
+        variants: [
+          { name: 'Classic Sourdough', delta: 0 },
+          { name: 'Extra Crispy Thin', delta: 0 }
+        ],
+        prefLabel: 'Hot Honey Drizzle',
+        prefs: ['Standard Drizzle', 'Extra Hot Honey', 'No Honey']
+      },
+      {
+        id: 'main-3',
+        name: 'Crispy Mushroom & Brie Burger',
+        category: 'mains',
+        station: 'KITCHEN',
+        price: 420,
+        isVeg: true,
+        isSpecial: false,
+        isNonAlc: false,
+        badgeText: 'Veg Gourmet',
+        description: 'Panko-crusted portobello & shiitake patty stuffed with melted brie, arugula, pickled shallots, and garlic herb fries.',
+        variantLabel: 'Side Upgrade',
+        variants: [
+          { name: 'With Herb Fries', delta: 0 },
+          { name: 'With Side Salad', delta: 0 }
+        ],
+        prefLabel: 'Sauce Level',
+        prefs: ['Regular Aioli', 'Extra Garlic Aioli', 'Spicy Mayo']
+      },
+      {
+        id: 'mock-1',
+        name: 'House Ginger Beer & Yuzu Fizz',
+        category: 'mocktails',
+        station: 'BAR',
+        price: 220,
+        isVeg: true,
+        isSpecial: true,
+        isNonAlc: true,
+        badgeText: '0.0% ABV • Brewed In-House',
+        description: 'Fermented fiery ginger root brew topped with Japanese yuzu citrus, mint sprigs, and sparkling soda.',
+        variantLabel: 'Glass Size',
+        variants: [
+          { name: 'Tall Glass (350ml)', delta: 0 },
+          { name: 'Pitcher (1200ml)', delta: 480 }
+        ],
+        prefLabel: 'Ice & Sweetness',
+        prefs: ['Regular Ice', 'Light Ice', 'Less Sweet']
+      },
+      {
+        id: 'mock-2',
+        name: 'Passionfruit & Basil Smash',
+        category: 'mocktails',
+        station: 'BAR',
+        price: 240,
+        isVeg: true,
+        isSpecial: false,
+        isNonAlc: true,
+        badgeText: '0.0% ABV • Refreshing',
+        description: 'Fresh passionfruit pulp muddled with sweet Thai basil, kaffir lime leaf, and tonic water.',
+        variantLabel: 'Glass Size',
+        variants: [
+          { name: 'Tall Glass (350ml)', delta: 0 }
+        ],
+        prefLabel: 'Ice Level',
+        prefs: ['Crushed Ice', 'Cubed Ice', 'No Ice']
+      }
+    ];
+
+    // =========================================================================
+    // 2. SHARED LIVE STATE (SYNCED TO LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'copper_taproom_kds_orders_v1';
+
+    let appState = {
+      currentView: 'customer', // 'customer' | 'staff'
+      selectedTable: 'Table 4',
+      activeCategory: 'all',
+      activeFilter: 'all', // 'all' | 'veg' | 'special' | 'non-alcoholic'
+      searchQuery: '',
+      cart: [],
+      paymentMethod: 'UPI Paid',
+      // Modal temp state
+      modalItem: null,
+      modalVariantIdx: 0,
+      modalPref: '',
+      modalQty: 1,
+      // Staff KDS state
+      kdsFilter: 'active', // 'active' | 'new' | 'preparing' | 'ready' | 'served'
+      soundEnabled: true,
+      orders: []
+    };
+
+    function getSeedOrders() {
+      const now = Date.now();
+      return [
+        {
+          id: 'PUB-101',
+          table: 'Table 2',
+          status: 'preparing', // 'new' | 'preparing' | 'ready' | 'served'
+          paymentStatus: 'UPI Paid',
+          createdAt: now - 8 * 60 * 1000, // 8 mins ago
+          subtotal: 1070,
+          gst: 54,
+          serviceCharge: 54,
+          total: 1178,
+          items: [
+            {
+              name: 'Copperhead Hazy IPA',
+              station: 'BAR',
+              variant: 'Pint (330ml)',
+              pref: 'Frost Chilled',
+              note: '',
+              qty: 2,
+              unitPrice: 340
+            },
+            {
+              name: 'Nashville Hot Chicken Tenders',
+              station: 'KITCHEN',
+              variant: 'Regular (5 pcs)',
+              pref: 'Nashville Hot',
+              note: 'Extra ranch dip please',
+              qty: 1,
+              unitPrice: 390
+            }
+          ]
+        },
+        {
+          id: 'PUB-102',
+          table: 'Table 7',
+          status: 'new',
+          paymentStatus: 'Tab Open',
+          createdAt: now - 2 * 60 * 1000, // 2 mins ago
+          subtotal: 1330,
+          gst: 67,
+          serviceCharge: 0,
+          total: 1397,
+          items: [
+            {
+              name: 'Smoked Curry Leaf Negroni',
+              station: 'BAR',
+              variant: 'Single (60ml)',
+              pref: 'Block Ice (Classic)',
+              note: '',
+              qty: 1,
+              unitPrice: 490
+            },
+            {
+              name: 'Truffle Parmesan Loaded Nachos',
+              station: 'KITCHEN',
+              variant: 'Classic Veg Loaded',
+              pref: 'Extra Queso',
+              note: '',
+              qty: 1,
+              unitPrice: 360
+            },
+            {
+              name: 'Wood-Fired Pepperoni & Hot Honey Flatbread',
+              station: 'KITCHEN',
+              variant: 'Classic Sourdough',
+              pref: 'Extra Hot Honey',
+              note: 'Cut into 8 slices',
+              qty: 1,
+              unitPrice: 480
+            }
+          ]
+        }
+      ];
+    }
+
+    function loadOrdersFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            appState.orders = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Storage read fallback', e);
+      }
+      appState.orders = getSeedOrders();
+      saveOrdersToStorage();
+    }
+
+    function saveOrdersToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.orders));
+      } catch (e) {
+        console.warn('Storage write fallback', e);
+      }
+    }
+
+    function resetDemoSystem() {
+      appState.orders = getSeedOrders();
+      appState.cart = [];
+      saveOrdersToStorage();
+      updateAllUI();
+      showToast('Demo orders restored to initial state');
+    }
+
+    // =========================================================================
+    // 3. INITIALIZATION & LIVE TIMERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadOrdersFromStorage();
+      populateTableSelector();
+      renderPubCategories();
+      setupSearchListener();
+      updateAllUI();
+
+      // Update elapsed minutes on Staff KDS tickets every 30 seconds
+      setInterval(() => {
+        if (appState.currentView === 'staff') {
+          renderStaffBoard();
+        }
+      }, 30000);
+
+      // Listen for cross-tab storage updates so opening 2 browser tabs syncs live!
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY) {
+          loadOrdersFromStorage();
+          updateAllUI();
+        }
+      });
+    });
+
+    function updateAllUI() {
+      updateNavBadges();
+      renderCustomerMenu();
+      renderLiveSeatTracker();
+      updateCustomerCartUI();
+      renderStaffBoard();
+      lucide.createIcons();
+    }
+
+    function populateTableSelector() {
+      const select = document.getElementById('customerTableSelect');
+      let html = '';
+      for (let i = 1; i <= 12; i++) {
+        const val = `Table ${i}`;
+        html += `<option value="${val}" ${val === appState.selectedTable ? 'selected' : ''}>${val}</option>`;
+      }
+      select.innerHTML = html;
+    }
+
+    function setupSearchListener() {
+      const input = document.getElementById('menuSearchInput');
+      const clearBtn = document.getElementById('clearMenuSearchBtn');
+      input.addEventListener('input', (e) => {
+        appState.searchQuery = e.target.value.trim().toLowerCase();
+        clearBtn.classList.toggle('hidden', !appState.searchQuery);
+        renderCustomerMenu();
+      });
+    }
+
+    function clearMenuSearch() {
+      document.getElementById('menuSearchInput').value = '';
+      appState.searchQuery = '';
+      document.getElementById('clearMenuSearchBtn').classList.add('hidden');
+      renderCustomerMenu();
+    }
+
+    // =========================================================================
+    // 4. VIEW SWITCHING (CUSTOMER QR MENU <-> STAFF & KITCHEN BOARD)
+    // =========================================================================
+    function switchAppView(view) {
+      appState.currentView = view;
+      const custView = document.getElementById('customerView');
+      const staffView = document.getElementById('staffView');
+      const custBtn = document.getElementById('switchCustomerBtn');
+      const staffBtn = document.getElementById('switchStaffBtn');
+
+      if (view === 'customer') {
+        custView.classList.remove('hidden');
+        staffView.classList.add('hidden');
+
+        custBtn.classList.add('bg-amberGlow-500', 'text-pubBg-950', 'shadow-sm');
+        custBtn.classList.remove('text-stone-300', 'hover:text-white');
+
+        staffBtn.classList.remove('bg-amberGlow-500', 'text-pubBg-950', 'shadow-sm');
+        staffBtn.classList.add('text-stone-300', 'hover:text-white');
+      } else {
+        staffView.classList.remove('hidden');
+        custView.classList.add('hidden');
+
+        staffBtn.classList.add('bg-amberGlow-500', 'text-pubBg-950', 'shadow-sm');
+        staffBtn.classList.remove('text-stone-300', 'hover:text-white');
+
+        custBtn.classList.remove('bg-amberGlow-500', 'text-pubBg-950', 'shadow-sm');
+        custBtn.classList.add('text-stone-300', 'hover:text-white');
+      }
+
+      updateAllUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavBadges() {
+      const activeCount = appState.orders.filter(o => o.status !== 'served').length;
+      const badge = document.getElementById('navActiveOrdersBadge');
+      badge.textContent = activeCount;
+      badge.classList.toggle('hidden', activeCount === 0);
+    }
+
+    // =========================================================================
+    // 5. CUSTOMER VIEW: TABLE QR, LIVE TRACKER & MENU RENDERING
+    // =========================================================================
+    function handleTableChange(tableVal) {
+      appState.selectedTable = tableVal;
+      document.getElementById('drawerTableBadge').textContent = `${tableVal} • QR Self-Order`;
+      document.getElementById('mobileCartTableLabel').textContent = `${tableVal} Order`;
+      renderLiveSeatTracker();
+      showToast(`Switched seat QR to ${tableVal}`);
+    }
+
+    function renderLiveSeatTracker() {
+      const container = document.getElementById('liveSeatTrackerContainer');
+      // Find active orders for the currently selected table
+      const tableOrders = appState.orders.filter(
+        o => o.table === appState.selectedTable && o.status !== 'served'
+      );
+
+      if (tableOrders.length === 0) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      container.classList.remove('hidden');
+      container.innerHTML = tableOrders.map(order => {
+        const steps = [
+          { key: 'new', label: 'Order Sent' },
+          { key: 'preparing', label: 'Preparing at Bar/Kitchen' },
+          { key: 'ready', label: 'Ready to Serve' }
+        ];
+        const currentIdx = steps.findIndex(s => s.key === order.status);
+
+        return `
+          <div class="bg-pubBg-850 border border-amberGlow-500/40 rounded-2xl p-4 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-amberGlow-500 text-pubBg-950 font-extrabold text-xs">
+                  #${order.id}
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-amber-50">
+                  Live Seat Order Tracker (${order.table})
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-stone-400">${order.items.reduce((s, i) => s + i.qty, 0)} items • ₹${order.total}</span>
+                <button
+                  onclick="switchAppView('staff')"
+                  class="text-[11px] font-bold text-amberGlow-400 hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Update in Staff Board</span>
+                  <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3-Step Visual Progress Bar -->
+            <div class="grid grid-cols-3 gap-2">
+              ${steps.map((step, idx) => {
+                const isDone = idx <= currentIdx;
+                const isCurrent = idx === currentIdx;
+                return `
+                  <div class="space-y-1.5">
+                    <div class="h-2 rounded-full transition-all duration-500 ${
+                      isDone ? 'bg-amberGlow-500' : 'bg-stone-800'
+                    } ${isCurrent ? 'animate-pulse' : ''}"></div>
+                    <div class="text-[11px] font-bold flex items-center gap-1 ${
+                      isDone ? 'text-amberGlow-300' : 'text-stone-500'
+                    }">
+                      ${isDone ? '<i data-lucide="check-circle-2" class="w-3 h-3 shrink-0"></i>' : ''}
+                      <span class="truncate">${step.label}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderPubCategories() {
+      const nav = document.getElementById('pubCategoryTabs');
+      nav.innerHTML = PUB_CATEGORIES.map(cat => {
+        const active = appState.activeCategory === cat.id;
+        return `
+          <button
+            onclick="selectPubCategory('${cat.id}')"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer ${
+              active
+                ? 'bg-amberGlow-500 text-pubBg-950 shadow-sm'
+                : 'bg-pubBg-900 text-stone-300 border border-stone-800 hover:border-stone-700'
+            }"
+          >
+            ${cat.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPubCategory(catId) {
+      appState.activeCategory = catId;
+      const cat = PUB_CATEGORIES.find(c => c.id === catId);
+      document.getElementById('pubCategoryTitle').textContent =
+        catId === 'all' ? 'All Taproom Offerings' : cat.label;
+      document.getElementById('pubCategoryDesc').textContent = cat.desc;
+      renderPubCategories();
+      renderCustomerMenu();
+    }
+
+    function setMenuFilter(filterKey) {
+      appState.activeFilter = filterKey;
+      document.querySelectorAll('.menu-filter-pill').forEach(btn => {
+        const isMatch = btn.dataset.filter === filterKey;
+        if (isMatch) {
+          btn.classList.add('bg-amberGlow-500', 'text-pubBg-950', 'border-amberGlow-500');
+          btn.classList.remove('bg-pubBg-900', 'text-stone-300', 'border-stone-800');
+        } else {
+          btn.classList.remove('bg-amberGlow-500', 'text-pubBg-950', 'border-amberGlow-500');
+          btn.classList.add('bg-pubBg-900', 'text-stone-300', 'border-stone-800');
+        }
+      });
+      renderCustomerMenu();
+    }
+
+    function resetCustomerFilters() {
+      appState.activeCategory = 'all';
+      appState.activeFilter = 'all';
+      appState.searchQuery = '';
+      document.getElementById('menuSearchInput').value = '';
+      document.getElementById('clearMenuSearchBtn').classList.add('hidden');
+      setMenuFilter('all');
+      selectPubCategory('all');
+    }
+
+    function renderCustomerMenu() {
+      const grid = document.getElementById('pubMenuGrid');
+      const empty = document.getElementById('pubEmptyState');
+      const countBadge = document.getElementById('pubItemCount');
+
+      const filtered = PUB_MENU.filter(item => {
+        if (appState.activeCategory !== 'all' && item.category !== appState.activeCategory) return false;
+        if (appState.activeFilter === 'veg' && !item.isVeg) return false;
+        if (appState.activeFilter === 'special' && !item.isSpecial) return false;
+        if (appState.activeFilter === 'non-alcoholic' && !item.isNonAlc) return false;
+        if (appState.searchQuery) {
+          const hay = `${item.name} ${item.description} ${item.badgeText}`.toLowerCase();
+          if (!hay.includes(appState.searchQuery)) return false;
+        }
+        return true;
+      });
+
+      countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'Item' : 'Items'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(item => {
+        const inCartQty = appState.cart
+          .filter(c => c.itemId === item.id)
+          .reduce((sum, c) => sum + c.qty, 0);
+
+        const isBar = item.station === 'BAR';
+
+        return `
+          <article class="bg-pubBg-900 rounded-2xl p-5 border border-stone-800/90 hover:border-amberGlow-500/50 transition flex flex-col justify-between gap-4 shadow-md">
+            <div>
+              <!-- Top Badges -->
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <!-- Veg / Non-Veg Marker -->
+                  <span class="w-4 h-4 rounded-sm border ${item.isVeg ? 'border-emerald-500' : 'border-rose-500'} flex items-center justify-center shrink-0">
+                    <span class="w-2 h-2 rounded-full ${item.isVeg ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
+                  </span>
+
+                  <!-- Station Tag -->
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                    isBar
+                      ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
+                      : 'bg-orange-500/15 text-orange-300 border border-orange-500/30'
+                  }">
+                    ${isBar ? '🍺 Bar' : '🔥 Kitchen'}
+                  </span>
+
+                  ${item.isSpecial ? `
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amberGlow-500/15 text-amberGlow-300 border border-amberGlow-500/30">
+                      ★ Special
+                    </span>
+                  ` : ''}
+                </div>
+
+                <span class="text-[11px] font-semibold text-stone-400 shrink-0">${item.badgeText}</span>
+              </div>
+
+              <!-- Title & Price -->
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-serif text-lg sm:text-xl font-bold text-amber-50 leading-snug">
+                  ${item.name}
+                </h3>
+                <span class="text-base sm:text-lg font-extrabold text-amberGlow-400 shrink-0">
+                  ₹${item.price}
+                </span>
+              </div>
+
+              <!-- Description -->
+              <p class="mt-2 text-xs sm:text-sm text-stone-400 leading-relaxed">
+                ${item.description}
+              </p>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="pt-3 border-t border-stone-800/80 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-stone-500 font-medium">
+                ${item.variants.length > 1 ? `${item.variants.length} sizes • Customizable` : 'Customizable preference'}
+              </span>
+
+              <div class="flex items-center gap-2">
+                ${inCartQty > 0 ? `
+                  <span class="text-xs font-extrabold text-amberGlow-300 bg-amberGlow-500/15 border border-amberGlow-500/30 px-2.5 py-1.5 rounded-xl">
+                    ${inCartQty} in cart
+                  </span>
+                ` : ''}
+                <button
+                  onclick="openItemModal('${item.id}')"
+                  class="px-4 py-2 rounded-xl bg-pubBg-850 hover:bg-amberGlow-500 text-amber-50 hover:text-pubBg-950 font-bold text-xs sm:text-sm border border-stone-700 hover:border-amberGlow-500 transition flex items-center gap-1.5 cursor-pointer"
+                >
+                  <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                  <span>Add</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. ITEM CUSTOMIZATION MODAL
+    // =========================================================================
+    function openItemModal(itemId) {
+      const item = PUB_MENU.find(m => m.id === itemId);
+      if (!item) return;
+
+      appState.modalItem = item;
+      appState.modalVariantIdx = 0;
+      appState.modalPref = item.prefs[0];
+      appState.modalQty = 1;
+
+      document.getElementById('itemModalTitle').textContent = item.name;
+      document.getElementById('itemModalDesc').textContent = item.description;
+      document.getElementById('itemModalVariantLabel').textContent = item.variantLabel;
+      document.getElementById('itemModalPrefLabel').textContent = item.prefLabel;
+      document.getElementById('itemModalNote').value = '';
+
+      document.getElementById('itemModalMeta').innerHTML = `
+        <span class="w-4 h-4 rounded-sm border ${item.isVeg ? 'border-emerald-500' : 'border-rose-500'} flex items-center justify-center">
+          <span class="w-2 h-2 rounded-full ${item.isVeg ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
+        </span>
+        <span class="text-xs font-bold uppercase tracking-wider text-stone-400">${item.station} STATION • ${item.badgeText}</span>
+      `;
+
+      renderModalVariants();
+      renderModalPrefs();
+      updateModalTotals();
+
+      const modal = document.getElementById('itemModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeItemModal() {
+      const modal = document.getElementById('itemModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderModalVariants() {
+      const item = appState.modalItem;
+      const container = document.getElementById('itemModalVariants');
+      container.innerHTML = item.variants.map((v, idx) => {
+        const selected = idx === appState.modalVariantIdx;
+        return `
+          <button
+            type="button"
+            onclick="selectModalVariant(${idx})"
+            class="p-3 rounded-xl border text-left transition cursor-pointer ${
+              selected
+                ? 'border-amberGlow-500 bg-amberGlow-500/15 text-amber-50'
+                : 'border-stone-800 bg-pubBg-950 text-stone-300 hover:border-stone-700'
+            }"
+          >
+            <div class="text-xs font-bold">${v.name}</div>
+            <div class="text-xs text-amberGlow-400 font-semibold mt-0.5">
+              ${v.delta === 0 ? `₹${item.price}` : `+₹${v.delta} (₹${item.price + v.delta})`}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModalVariant(idx) {
+      appState.modalVariantIdx = idx;
+      renderModalVariants();
+      updateModalTotals();
+    }
+
+    function renderModalPrefs() {
+      const item = appState.modalItem;
+      const container = document.getElementById('itemModalPrefs');
+      container.innerHTML = item.prefs.map(p => {
+        const selected = p === appState.modalPref;
+        return `
+          <button
+            type="button"
+            onclick="selectModalPref('${p.replace(/'/g, "\\'")}')"
+            class="py-2.5 px-2.5 rounded-xl border text-xs font-bold text-center transition cursor-pointer ${
+              selected
+                ? 'border-amberGlow-500 bg-amberGlow-500 text-pubBg-950'
+                : 'border-stone-800 bg-pubBg-950 text-stone-300 hover:border-stone-700'
+            }"
+          >
+            ${p}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModalPref(pref) {
+      appState.modalPref = pref;
+      renderModalPrefs();
+    }
+
+    function changeModalQty(delta) {
+      appState.modalQty = Math.max(1, Math.min(15, appState.modalQty + delta));
+      updateModalTotals();
+    }
+
+    function updateModalTotals() {
+      const item = appState.modalItem;
+      const variant = item.variants[appState.modalVariantIdx];
+      const unitPrice = item.price + variant.delta;
+      const total = unitPrice * appState.modalQty;
+
+      document.getElementById('itemModalBasePrice').textContent = `₹${unitPrice} each`;
+      document.getElementById('itemModalQty').textContent = appState.modalQty;
+      document.getElementById('itemModalTotalBtn').textContent = `₹${total}`;
+    }
+
+    function addConfiguredItemToCart() {
+      const item = appState.modalItem;
+      const variant = item.variants[appState.modalVariantIdx];
+      const unitPrice = item.price + variant.delta;
+      const note = document.getElementById('itemModalNote').value.trim();
+
+      const existing = appState.cart.find(
+        c => c.itemId === item.id && c.variant === variant.name && c.pref === appState.modalPref && c.note === note
+      );
+
+      if (existing) {
+        existing.qty += appState.modalQty;
+      } else {
+        appState.cart.push({
+          cartId: 'c-' + Date.now(),
+          itemId: item.id,
+          name: item.name,
+          station: item.station,
+          isVeg: item.isVeg,
+          variant: variant.name,
+          pref: appState.modalPref,
+          note,
+          unitPrice,
+          qty: appState.modalQty
+        });
+      }
+
+      closeItemModal();
+      updateCustomerCartUI();
+      renderCustomerMenu();
+      showToast(`Added ${appState.modalQty} × ${item.name} to ${appState.selectedTable}`);
+    }
+
+    // =========================================================================
+    // 7. CUSTOMER CART DRAWER & ORDER SUBMISSION
+    // =========================================================================
+    function toggleCartDrawer(open) {
+      const drawer = document.getElementById('pubCartDrawer');
+      const backdrop = document.getElementById('cartDrawerBackdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        drawer.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function setPaymentMethod(method) {
+      appState.paymentMethod = method;
+      const upiBtn = document.getElementById('payUpiBtn');
+      const tabBtn = document.getElementById('payTabBtn');
+
+      if (method === 'UPI Paid') {
+        upiBtn.classList.add('border-amberGlow-500', 'bg-amberGlow-500/15', 'text-amberGlow-300');
+        upiBtn.classList.remove('border-stone-700', 'bg-pubBg-900', 'text-stone-300');
+        tabBtn.classList.remove('border-amberGlow-500', 'bg-amberGlow-500/15', 'text-amberGlow-300');
+        tabBtn.classList.add('border-stone-700', 'bg-pubBg-900', 'text-stone-300');
+      } else {
+        tabBtn.classList.add('border-amberGlow-500', 'bg-amberGlow-500/15', 'text-amberGlow-300');
+        tabBtn.classList.remove('border-stone-700', 'bg-pubBg-900', 'text-stone-300');
+        upiBtn.classList.remove('border-amberGlow-500', 'bg-amberGlow-500/15', 'text-amberGlow-300');
+        upiBtn.classList.add('border-stone-700', 'bg-pubBg-900', 'text-stone-300');
+      }
+    }
+
+    function updateCartItemQty(cartId, delta) {
+      const idx = appState.cart.findIndex(c => c.cartId === cartId);
+      if (idx === -1) return;
+      appState.cart[idx].qty += delta;
+      if (appState.cart[idx].qty <= 0) {
+        appState.cart.splice(idx, 1);
+      }
+      updateCustomerCartUI();
+      renderCustomerMenu();
+    }
+
+    function calculateCartTotals() {
+      const subtotal = appState.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+      const gst = Math.round(subtotal * 0.05);
+      const includeService = document.getElementById('serviceChargeToggle').checked;
+      const serviceCharge = includeService ? Math.round(subtotal * 0.05) : 0;
+      const total = subtotal + gst + serviceCharge;
+      return { subtotal, gst, serviceCharge, total, includeService };
+    }
+
+    function updateCustomerCartUI() {
+      const list = document.getElementById('pubCartItemsList');
+      const totalQty = appState.cart.reduce((sum, item) => sum + item.qty, 0);
+      const { subtotal, gst, serviceCharge, total, includeService } = calculateCartTotals();
+
+      document.getElementById('desktopCartCount').textContent = totalQty;
+      document.getElementById('mobileCartBadge').textContent = totalQty;
+      document.getElementById('mobileCartTotalLabel').textContent = `₹${total}`;
+
+      const mobileBar = document.getElementById('mobileCartFloatingBar');
+      if (totalQty > 0 && appState.currentView === 'customer') {
+        mobileBar.classList.remove('translate-y-28');
+      } else {
+        mobileBar.classList.add('translate-y-28');
+      }
+
+      document.getElementById('cartSubtotalText').textContent = `₹${subtotal}`;
+      document.getElementById('cartGstText').textContent = `₹${gst}`;
+      document.getElementById('cartServiceRow').classList.toggle('hidden', !includeService);
+      document.getElementById('cartServiceText').textContent = `₹${serviceCharge}`;
+      document.getElementById('cartGrandTotalText').textContent = `₹${total}`;
+      document.getElementById('submitTableOrderBtn').disabled = totalQty === 0;
+
+      if (appState.cart.length === 0) {
+        list.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+            <div class="w-12 h-12 rounded-2xl bg-pubBg-850 text-stone-500 flex items-center justify-center mb-3 border border-stone-800">
+              <i data-lucide="beer" class="w-6 h-6"></i>
+            </div>
+            <p class="font-serif text-lg font-bold text-stone-300">Your table tab is empty</p>
+            <p class="text-xs text-stone-500 mt-1 max-w-xs">Add craft beers, cocktails, or hot bar plates to send an order straight to our crew.</p>
+          </div>
+        `;
+      } else {
+        list.innerHTML = appState.cart.map(item => `
+          <div class="bg-pubBg-850 p-3.5 rounded-2xl border border-stone-800 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${
+                  item.station === 'BAR' ? 'bg-sky-500/20 text-sky-300' : 'bg-orange-500/20 text-orange-300'
+                }">${item.station}</span>
+                <h4 class="text-sm font-bold text-amber-50 leading-tight">${item.name}</h4>
+              </div>
+              <p class="text-[11px] text-stone-400">${item.variant} • ${item.pref}</p>
+              ${item.note ? `<p class="text-[11px] italic text-amberGlow-400">"${item.note}"</p>` : ''}
+              <p class="text-xs font-extrabold text-amberGlow-400 pt-0.5">₹${item.unitPrice * item.qty}</p>
+            </div>
+
+            <div class="flex items-center bg-pubBg-950 rounded-xl p-0.5 border border-stone-800 shrink-0">
+              <button onclick="updateCartItemQty('${item.cartId}', -1)" class="w-7 h-7 rounded-lg flex items-center justify-center text-stone-300 hover:bg-pubBg-850 font-bold">-</button>
+              <span class="w-7 text-center text-xs font-extrabold text-white">${item.qty}</span>
+              <button onclick="updateCartItemQty('${item.cartId}', 1)" class="w-7 h-7 rounded-lg flex items-center justify-center text-stone-300 hover:bg-pubBg-850 font-bold">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function placeCustomerTableOrder() {
+      if (appState.cart.length === 0) return;
+
+      const { subtotal, gst, serviceCharge, total } = calculateCartTotals();
+      const nextNum = 101 + appState.orders.length;
+
+      const newOrder = {
+        id: `PUB-${nextNum}`,
+        table: appState.selectedTable,
+        status: 'new',
+        paymentStatus: appState.paymentMethod,
+        createdAt: Date.now(),
+        subtotal,
+        gst,
+        serviceCharge,
+        total,
+        items: appState.cart.map(c => ({
+          name: c.name,
+          station: c.station,
+          variant: c.variant,
+          pref: c.pref,
+          note: c.note,
+          qty: c.qty,
+          unitPrice: c.unitPrice
+        }))
+      };
+
+      appState.orders.unshift(newOrder);
+      appState.cart = [];
+      saveOrdersToStorage();
+      playStaffChime();
+
+      toggleCartDrawer(false);
+      updateAllUI();
+      showToast(`Order #${newOrder.id} sent to Kitchen & Bar for ${newOrder.table}!`);
+    }
+
+    // =========================================================================
+    // 8. STAFF & KITCHEN / BAR ORDER BOARD (KDS)
+    // =========================================================================
+    function setKdsFilter(statusKey) {
+      appState.kdsFilter = statusKey;
+      document.querySelectorAll('.kds-tab').forEach(btn => {
+        const active = btn.dataset.kds === statusKey;
+        if (active) {
+          btn.classList.add('bg-amberGlow-500', 'text-pubBg-950');
+          btn.classList.remove('bg-pubBg-850', 'text-stone-300', 'border', 'border-stone-800');
+        } else {
+          btn.classList.remove('bg-amberGlow-500', 'text-pubBg-950');
+          btn.classList.add('bg-pubBg-850', 'text-stone-300', 'border', 'border-stone-800');
+        }
+      });
+      renderStaffBoard();
+    }
+
+    function toggleSoundAlert() {
+      appState.soundEnabled = !appState.soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      const label = document.getElementById('soundToggleLabel');
+      if (appState.soundEnabled) {
+        label.textContent = 'Chime On';
+        btn.classList.add('text-emerald-400');
+        btn.classList.remove('text-stone-400');
+        playStaffChime();
+      } else {
+        label.textContent = 'Muted';
+        btn.classList.remove('text-emerald-400');
+        btn.classList.add('text-stone-400');
+      }
+    }
+
+    function playStaffChime() {
+      if (!appState.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12); // A5
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      } catch (e) {
+        // Ignore audio autoplay block if user hasn't interacted yet
+      }
+    }
+
+    function advanceOrderStatus(orderId, nextStatus) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = nextStatus;
+      saveOrdersToStorage();
+      updateAllUI();
+
+      const statusLabels = {
+        preparing: 'Started Prep',
+        ready: 'Marked Ready to Serve',
+        served: 'Order Completed & Served'
+      };
+      showToast(`#${order.id} (${order.table}): ${statusLabels[nextStatus]}`);
+    }
+
+    function simulateIncomingTableOrder() {
+      const sampleTables = ['Table 1', 'Table 3', 'Table 5', 'Table 8', 'Table 10', 'Table 12'];
+      const randomTable = sampleTables[Math.floor(Math.random() * sampleTables.length)];
+      const nextNum = 101 + appState.orders.length;
+
+      const presets = [
+        [
+          { name: 'Deccan Witbier', station: 'BAR', variant: 'Mug (500ml)', pref: 'Orange Wedge', note: '', qty: 2, unitPrice: 430 },
+          { name: 'Ghee Roast Paneer Skewers', station: 'KITCHEN', variant: '6 Skewers', pref: 'Spicy', note: '', qty: 1, unitPrice: 350 }
+        ],
+        [
+          { name: 'Kokum & Chilli Picante', station: 'BAR', variant: 'Single (60ml)', pref: 'Fiery Rim', note: '', qty: 2, unitPrice: 470 },
+          { name: 'Double Truffle Smash Burger', station: 'KITCHEN', variant: 'With Truffle Parm Fries', pref: 'Juicy Medium', note: 'Cut in half', qty: 1, unitPrice: 530 }
+        ],
+        [
+          { name: 'Copperhead Hazy IPA', station: 'BAR', variant: 'Table Pitcher (1500ml)', pref: 'Frost Chilled', note: '4 chilled glasses', qty: 1, unitPrice: 1290 },
+          { name: 'Crispy Lotus Stem & Honey Chilli', station: 'KITCHEN', variant: 'Standard Bowl', pref: 'Extra Crispy', note: '', qty: 1, unitPrice: 310 }
+        ]
+      ];
+
+      const chosenItems = presets[Math.floor(Math.random() * presets.length)];
+      const subtotal = chosenItems.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      const gst = Math.round(subtotal * 0.05);
+      const serviceCharge = Math.round(subtotal * 0.05);
+
+      const newOrder = {
+        id: `PUB-${nextNum}`,
+        table: randomTable,
+        status: 'new',
+        paymentStatus: Math.random() > 0.4 ? 'UPI Paid' : 'Tab Open',
+        createdAt: Date.now(),
+        subtotal,
+        gst,
+        serviceCharge,
+        total: subtotal + gst + serviceCharge,
+        items: chosenItems
+      };
+
+      appState.orders.unshift(newOrder);
+      saveOrdersToStorage();
+      playStaffChime();
+      updateAllUI();
+      showToast(`New QR Order #${newOrder.id} arrived from ${randomTable}!`);
+    }
+
+    function getElapsedMinutes(timestamp) {
+      const mins = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+      return mins === 0 ? 'Just now' : `${mins}m ago`;
+    }
+
+    function renderStaffBoard() {
+      const grid = document.getElementById('kdsTicketsGrid');
+      const empty = document.getElementById('kdsEmptyState');
+      const stationFilter = document.getElementById('stationFilterSelect').value;
+
+      // Update KPI Metrics
+      const activeOrders = appState.orders.filter(o => o.status !== 'served');
+      const uniqueTables = new Set(activeOrders.map(o => o.table));
+      const pendingItemsCount = activeOrders.reduce(
+        (sum, o) => sum + o.items.reduce((s, i) => s + i.qty, 0),
+        0
+      );
+      const shiftRevenue = appState.orders.reduce((sum, o) => sum + o.total, 0);
+
+      document.getElementById('kpiActiveTables').textContent = uniqueTables.size;
+      document.getElementById('kpiPendingItems').textContent = pendingItemsCount;
+      document.getElementById('kpiRevenue').textContent = `₹${shiftRevenue.toLocaleString('en-IN')}`;
+
+      // Update KDS Filter Tab Counts
+      document.getElementById('countKdsActive').textContent = activeOrders.length;
+      document.getElementById('countKdsNew').textContent = appState.orders.filter(o => o.status === 'new').length;
+      document.getElementById('countKdsPrep').textContent = appState.orders.filter(o => o.status === 'preparing').length;
+      document.getElementById('countKdsReady').textContent = appState.orders.filter(o => o.status === 'ready').length;
+      document.getElementById('countKdsServed').textContent = appState.orders.filter(o => o.status === 'served').length;
+
+      // Filter Orders for Grid
+      const visibleOrders = appState.orders.filter(order => {
+        if (appState.kdsFilter === 'active' && order.status === 'served') return false;
+        if (appState.kdsFilter !== 'active' && order.status !== appState.kdsFilter) return false;
+
+        if (stationFilter !== 'all') {
+          const hasStationItem = order.items.some(i => i.station === stationFilter);
+          if (!hasStationItem) return false;
+        }
+        return true;
+      });
+
+      if (visibleOrders.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      empty.classList.add('hidden');
+
+      grid.innerHTML = visibleOrders.map(order => {
+        const displayItems = stationFilter === 'all'
+          ? order.items
+          : order.items.filter(i => i.station === stationFilter);
+
+        const statusConfig = {
+          new: {
+            border: 'border-rose-500/70 new-ticket-glow',
+            badgeBg: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+            badgeText: 'NEW ORDER',
+            btnText: 'Accept & Start Prep',
+            btnClass: 'bg-amberGlow-500 hover:bg-amberGlow-400 text-pubBg-950',
+            nextStatus: 'preparing',
+            btnIcon: 'flame'
+          },
+          preparing: {
+            border: 'border-amberGlow-500/60',
+            badgeBg: 'bg-amberGlow-500/20 text-amberGlow-300 border-amberGlow-500/40',
+            badgeText: 'PREPARING',
+            btnText: 'Mark Ready to Serve',
+            btnClass: 'bg-emerald-500 hover:bg-emerald-400 text-pubBg-950',
+            nextStatus: 'ready',
+            btnIcon: 'bell-ring'
+          },
+          ready: {
+            border: 'border-emerald-500/70',
+            badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+            badgeText: 'READY TO SERVE',
+            btnText: 'Mark Served / Complete',
+            btnClass: 'bg-stone-200 hover:bg-white text-pubBg-950',
+            nextStatus: 'served',
+            btnIcon: 'check-circle-2'
+          },
+          served: {
+            border: 'border-stone-800 opacity-75',
+            badgeBg: 'bg-stone-800 text-stone-400 border-stone-700',
+            badgeText: 'SERVED',
+            btnText: null,
+            btnClass: '',
+            nextStatus: null,
+            btnIcon: null
+          }
+        }[order.status];
+
+        return `
+          <article class="bg-pubBg-900 rounded-2xl border-2 ${statusConfig.border} flex flex-col justify-between overflow-hidden shadow-xl">
+            <div>
+              <!-- Ticket Header -->
+              <div class="p-4 bg-pubBg-850 border-b border-stone-800 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-3 py-1 rounded-xl bg-amberGlow-500 text-pubBg-950 font-extrabold text-sm tracking-tight">
+                    ${order.table.toUpperCase()}
+                  </span>
+                  <div>
+                    <div class="text-xs font-extrabold text-stone-200">#${order.id}</div>
+                    <div class="text-[11px] text-stone-400 flex items-center gap-1">
+                      <i data-lucide="clock" class="w-3 h-3"></i>
+                      <span>${getElapsedMinutes(order.createdAt)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col items-end gap-1">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md border ${statusConfig.badgeBg}">
+                    ${statusConfig.badgeText}
+                  </span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded ${
+                    order.paymentStatus === 'UPI Paid'
+                      ? 'bg-emerald-500/15 text-emerald-400'
+                      : 'bg-amber-500/15 text-amber-300'
+                  }">
+                    ${order.paymentStatus} • ₹${order.total}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Ticket Items List -->
+              <div class="p-4 space-y-3">
+                ${displayItems.map(item => `
+                  <div class="flex items-start justify-between gap-2.5 pb-2.5 border-b border-stone-800/70 last:border-b-0 last:pb-0">
+                    <div class="flex items-start gap-2.5">
+                      <span class="w-6 h-6 rounded-lg bg-pubBg-850 border border-stone-700 text-amberGlow-400 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        ${item.qty}×
+                      </span>
+                      <div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${
+                            item.station === 'BAR'
+                              ? 'bg-sky-500/20 text-sky-300'
+                              : 'bg-orange-500/20 text-orange-300'
+                          }">
+                            ${item.station}
+                          </span>
+                          <span class="text-sm font-bold text-amber-50 leading-snug">${item.name}</span>
+                        </div>
+                        <p class="text-xs text-stone-400 mt-0.5">${item.variant} • ${item.pref}</p>
+                        ${item.note ? `
+                          <p class="text-xs font-semibold text-rose-300 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded mt-1 inline-block">
+                            Note: ${item.note}
+                          </p>
+                        ` : ''}
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Ticket Footer Actions -->
+            <div class="p-3.5 bg-pubBg-850/70 border-t border-stone-800 flex items-center gap-2">
+              <button
+                onclick="openKotPrintModal('${order.id}')"
+                title="Preview Thermal KOT Slip"
+                class="p-2.5 rounded-xl bg-pubBg-900 hover:bg-pubBg-800 border border-stone-700 text-stone-300 hover:text-white transition cursor-pointer"
+              >
+                <i data-lucide="printer" class="w-4 h-4"></i>
+              </button>
+
+              ${statusConfig.nextStatus ? `
+                <button
+                  onclick="advanceOrderStatus('${order.id}', '${statusConfig.nextStatus}')"
+                  class="flex-1 py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-md cursor-pointer ${statusConfig.btnClass}"
+                >
+                  <i data-lucide="${statusConfig.btnIcon}" class="w-4 h-4"></i>
+                  <span>${statusConfig.btnText}</span>
+                </button>
+              ` : `
+                <div class="flex-1 py-2 text-center text-xs font-bold text-stone-500">
+                  Delivered to ${order.table}
+                </div>
+              `}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 9. THERMAL KOT SLIP PREVIEW MODAL
+    // =========================================================================
+    function openKotPrintModal(orderId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const timeStr = new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const slip = document.getElementById('kotSlipContent');
+
+      slip.innerHTML = `
+        <div class="text-center border-b border-dashed border-stone-400 pb-3">
+          <div class="font-bold text-sm uppercase">THE COPPER TAPROOM</div>
+          <div>KOT / BOT STATION TICKET</div>
+        </div>
+        <div class="flex justify-between font-bold">
+          <span>ORDER: #${order.id}</span>
+          <span>${order.table.toUpperCase()}</span>
+        </div>
+        <div class="flex justify-between text-stone-600 border-b border-dashed border-stone-400 pb-2">
+          <span>TIME: ${timeStr}</span>
+          <span>${order.paymentStatus.toUpperCase()}</span>
+        </div>
+        <div class="space-y-2 py-1">
+          ${order.items.map(i => `
+            <div>
+              <div class="font-bold">${i.qty} x ${i.name} [${i.station}]</div>
+              <div class="text-stone-600 pl-3">- ${i.variant} (${i.pref})</div>
+              ${i.note ? `<div class="font-bold pl-3">* NOTE: ${i.note}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+        <div class="border-t border-dashed border-stone-400 pt-2 flex justify-between font-bold text-sm">
+          <span>TOTAL (INCL. GST)</span>
+          <span>INR ${order.total}</span>
+        </div>
+      `;
+
+      const modal = document.getElementById('kotPrintModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeKotModal() {
+      const modal = document.getElementById('kotPrintModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('pubToast');
+      document.getElementById('pubToastText').textContent = message;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2600);
+    }
+  </script>
+</body>
+</html>
