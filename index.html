@@ -2042,5 +2042,81 @@
       }, 2600);
     }
   </script>
+  <!-- Firebase Firestore Integration for The Copper Taproom -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    getDocs,
+    addDoc,
+    onSnapshot,
+    updateDoc,
+    doc,
+    query,
+    orderBy,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+  // 1. Replace apiKey, messagingSenderId, and appId from Firebase Project Settings
+  const firebaseConfig = {
+    apiKey: "PASTE_YOUR_WEB_API_KEY_HERE",
+    authDomain: "online-menu-d46f3.firebaseapp.com",
+    projectId: "online-menu-d46f3",
+    storageBucket: "online-menu-d46f3.firebasestorage.app",
+    messagingSenderId: "PASTE_SENDER_ID",
+    appId: "PASTE_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // 2. Fetch Menu Items from 'menu_items' collection
+  window.loadMenuFromFirestore = async function () {
+    const snap = await getDocs(collection(db, "menu_items"));
+    const items = [];
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      if (data.available !== false) {
+        items.push({ id: docSnap.id, ...data });
+      }
+    });
+    console.log("Loaded menu items:", items);
+    return items;
+  };
+
+  // 3. Place Order into 'orders' collection (Customer QR View)
+  window.submitOrderToFirestore = async function ({ tableCode, cartItems, subtotal, gst, total }) {
+    const docRef = await addDoc(collection(db, "orders"), {
+      table: tableCode || "T01",
+      items: cartItems, // e.g. [{ name: "Paneer Tikka", qty: 1, price: 240, station: "KITCHEN" }]
+      subtotal: Number(subtotal),
+      gst: Number(gst),
+      total: Number(total),
+      status: "NEW",
+      createdAt: serverTimestamp()
+    });
+    console.log("Order placed with ID:", docRef.id);
+    return docRef.id;
+  };
+
+  // 4. Listen to Live Orders in Real Time (Staff KDS View)
+  window.listenToLiveOrders = function (onOrdersUpdate) {
+    const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+    return onSnapshot(q, (snapshot) => {
+      const orders = [];
+      snapshot.forEach((docSnap) => {
+        orders.push({ id: docSnap.id, ...docSnap.data() });
+      });
+      onOrdersUpdate(orders);
+    });
+  };
+
+  // 5. Update Order Status on KDS (NEW -> PREPARING -> READY -> SERVED)
+  window.updateOrderStatus = async function (orderId, newStatus) {
+    await updateDoc(doc(db, "orders", orderId), { status: newStatus });
+  };
+</script>
+
 </body>
 </html>
